@@ -90,27 +90,27 @@ Shows what is in the warehouse together with its cost.
 
 ### 1. One business can never see another's data
 
-The biggest risk in a multi-tenant system is forgetting a `where tenant_id = ?` in one query. I did not leave isolation to a single layer:
+The biggest risk in a multi-tenant system is forgetting the filter "only this business's rows" in one query. I did not leave isolation to a single layer:
 
 | Layer | What it does |
 |---|---|
-| **Application** | Every model uses the `BelongsToTenant` trait; queries are filtered to the current business automatically, and return **nothing** when the business is unknown. |
-| **Database** | PostgreSQL **row level security (RLS)**: a row is visible only if it matches the session's `app.tenant_id`. `FORCE` applies it to the application's own role too. |
+| **Application** | Every business-owned table is marked as belonging to a business; queries are filtered to the current business automatically, and return **nothing** when the business is unknown. |
+| **Database** | PostgreSQL **row level security (RLS)**: a row is visible only if it matches the business set for the database session. The rule applies to the application's own database role too. |
 
-- The few places that must look across businesses (e.g. finding a user by e-mail at sign-in) are marked **explicitly** with `TenantContext::asSystem()`.
-- The rules are enforced by tests: a new tenant table without RLS, or an API route without the `auth` and `tenant` middleware, fails the test suite.
+- The few places that must look across businesses (e.g. finding a user by e-mail at sign-in) are marked **explicitly** as exceptions in the code.
+- The rules are enforced by tests: a new tenant table without RLS, or an API route without the sign-in and business checks, fails the test suite.
 
 ### 2. No floating-point numbers for money
 
-Amounts, VAT and balances are calculated with fixed-precision decimal/string arithmetic rather than `float`, so there are no rounding errors.
+Amounts, VAT and balances are calculated with fixed-precision decimal/string arithmetic rather than floating-point numbers, so there are no rounding errors.
 
 ### 3. The audit log cannot be changed
 
-Rows in `audit_logs` cannot be deleted or updated. This is enforced by a **database trigger**, not by application code.
+Rows in the audit log table cannot be deleted or updated. This is enforced by a **database trigger**, not by application code.
 
 ### 4. Authorization: roles, permissions and section switches
 
-- A user has a **role**, and a role has **permissions** (such as `kullanici.yonet`, `adisyon.gecmis`).
+- A user has a **role**, and a role has **permissions** (such as "manage users" or "view past bills").
 - On top of that come per-business **section switches**. A closed section is hidden in the menu and closed in the API.
 - Dependencies are resolved automatically (menu ⇒ recipes ⇒ stock).
 
@@ -148,7 +148,7 @@ Rows in `audit_logs` cannot be deleted or updated. This is enforced by a **datab
 
 ## How it was built
 
-One developer, growing it step by step around the needs of a real business; more than 570 commits. Plans, decision records and reports (business types, current accounts, invoicing, performance measurement, sales and subscription plan) are kept next to the code in `docs/`.
+One developer, growing it step by step around the needs of a real business; more than 570 commits. Plans, decision records and reports (business types, current accounts, invoicing, performance measurement, sales and subscription plan) are kept next to the code.
 
 ## Contact
 

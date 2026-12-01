@@ -90,27 +90,27 @@ Depodaki güncel durumu maliyetiyle birlikte gösterir.
 
 ### 1. İşletmeler birbirinin verisini göremez
 
-Çok işletmeli sistemlerin en büyük riski, bir sorguda `where tenant_id = ?` koşulunu unutmaktır. İzolasyonu tek katmana bırakmadım:
+Çok işletmeli sistemlerin en büyük riski, bir sorguda "yalnızca bu işletmenin kayıtları" filtresini unutmaktır. İzolasyonu tek katmana bırakmadım:
 
 | Katman | Ne yapar |
 |---|---|
-| **Uygulama** | Her model `BelongsToTenant` özelliğini kullanır; sorgular işletmeye göre otomatik süzülür, işletme bilinmiyorsa **boş** döner. |
-| **Veritabanı** | PostgreSQL **satır güvenliği (RLS)**: satır yalnızca oturumun `app.tenant_id` değeriyle eşleşiyorsa görünür. `FORCE` ile uygulama rolüne de uygulanır. |
+| **Uygulama** | İşletmeye ait her tablo "bir işletmeye ait" diye işaretlenir; sorgular işletmeye göre otomatik süzülür, işletme bilinmiyorsa **boş** döner. |
+| **Veritabanı** | PostgreSQL **satır güvenliği (RLS)**: satır yalnızca veritabanı oturumunda belirlenen işletmeyle eşleşiyorsa görünür. Kural uygulamanın kendi veritabanı rolüne de uygulanır. |
 
-- İşletmeler arası bakması gereken istisnalar (ör. girişte e-posta arama) `TenantContext::asSystem()` ile **açıkça** işaretlenir.
-- Kurallar testlerle zorlanır: RLS'siz yeni tenant tablosu ya da `auth`/`tenant` ara katmanı olmayan rota testi kırar.
+- İşletmeler arası bakması gereken istisnalar (ör. girişte e-posta arama) kodda **açıkça** istisna olarak işaretlenir.
+- Kurallar testlerle zorlanır: RLS'siz yeni tenant tablosu ya da giriş ve işletme kontrolü olmayan bir rota testi kırar.
 
 ### 2. Para hesaplarında kayan noktalı sayı yok
 
-Tutarlar, KDV ve bakiyeler `float` ile değil, sabit hassasiyetli ondalık/dizgi tabanlı hesaplanır; kuruş farkı oluşmaz.
+Tutarlar, KDV ve bakiyeler kayan noktalı sayıyla değil, sabit hassasiyetli ondalık/dizgi tabanlı hesaplanır; kuruş farkı oluşmaz.
 
 ### 3. Denetim kaydı değiştirilemez
 
-`audit_logs` kayıtları silinemez ve güncellenemez. Bunu uygulama değil **veritabanı tetikleyicisi** zorlar.
+Denetim kaydı tablosundaki kayıtlar silinemez ve güncellenemez. Bunu uygulama değil **veritabanı tetikleyicisi** zorlar.
 
 ### 4. Yetki: rol, izin ve bölüm anahtarı
 
-- Kullanıcı bir **rol**e, rol de **izin**lere sahiptir (`kullanici.yonet`, `adisyon.gecmis` gibi).
+- Kullanıcı bir **rol**e, rol de **izin**lere sahiptir ("kullanıcıları yönet", "geçmiş adisyonları gör" gibi).
 - Üstüne işletme bazlı **bölüm anahtarları** gelir. Kapalı bölümün hem menüsü gizlenir hem API'si kapanır.
 - Bağımlılıklar otomatik çözülür (menü ⇒ tarifler ⇒ stok).
 
@@ -148,7 +148,7 @@ Tutarlar, KDV ve bakiyeler `float` ile değil, sabit hassasiyetli ondalık/dizgi
 
 ## Geliştirme süreci
 
-Tek geliştirici, gerçek bir işletmenin ihtiyaçlarıyla adım adım büyüttü; 570'ten fazla commit. Plan, karar kayıtları ve raporlar (iş türleri, cari hesap, fatura, performans ölçümü, satış ve abonelik planı) kodun yanında `docs/` klasöründe tutulur.
+Tek geliştirici, gerçek bir işletmenin ihtiyaçlarıyla adım adım büyüttü; 570'ten fazla commit. Plan, karar kayıtları ve raporlar (iş türleri, cari hesap, fatura, performans ölçümü, satış ve abonelik planı) kodun yanında tutulur.
 
 ## İletişim
 
