@@ -6,9 +6,9 @@ English · **[Türkçe](README.tr.md)**
 
 It brings a business's daily work into one place: menus and recipes, stock, purchasing, invoicing, staff and customer accounts. It is built to run in production with real businesses.
 
-> **Note:** This repository is a showcase: features, architecture decisions and selected code samples. The full source code is kept in a private repository for commercial reasons. I am happy to walk through the code on a screen share during an interview.
+> **Note:** This repository is a showcase: features, architecture decisions and screenshots. The full source code is kept in a private repository for commercial reasons. I am happy to walk through the code on a screen share during an interview.
 
-**Contents:** [Overview](#overview) · [Highlights](#highlights) · [Architecture decisions](#architecture-decisions) · [Code samples](#code-samples) · [Tech stack](#tech-stack) · [Testing and quality](#testing-and-quality)
+**Contents:** [Overview](#overview) · [Highlights](#highlights) · [Architecture decisions](#architecture-decisions) · [Tech stack](#tech-stack) · [Testing and quality](#testing-and-quality)
 
 ---
 
@@ -99,7 +99,6 @@ The biggest risk in a multi-tenant system is forgetting a `where tenant_id = ?` 
 
 - The few places that must look across businesses (e.g. finding a user by e-mail at sign-in) are marked **explicitly** with `TenantContext::asSystem()`.
 - The rules are enforced by tests: a new tenant table without RLS, or an API route without the `auth` and `tenant` middleware, fails the test suite.
-- Related code: see [Code samples](#code-samples).
 
 ### 2. No floating-point numbers for money
 
@@ -126,21 +125,6 @@ Rows in `audit_logs` cannot be deleted or updated. This is enforced by a **datab
 - A confirmation step before a business is reset
 - A business's own SMS/WhatsApp credentials are stored encrypted
 - Each business's data belongs only to that business (KVKK, the Turkish data protection law)
-
----
-
-## Code samples
-
-Files taken as they are from the project, showing the core of these decisions (in the `ornek-kod/` folder). Each one is small and readable on its own. Code comments are in English; a few test messages are in Turkish.
-
-| File | What it shows |
-|---|---|
-| [`BelongsToTenant.php`](ornek-kod/BelongsToTenant.php) | The trait that ties a model to a business: filters queries, stamps new rows with the business, and prevents moving a row to another business |
-| [`TenantScope.php`](ornek-kod/TenantScope.php) | Filters every query to the current business; returns **nothing** when there is none (fails closed) |
-| [`TenantContext.php`](ornek-kod/TenantContext.php) | Holds the current business and mirrors it into the database session; cross-business exceptions are marked with `asSystem()` |
-| [`TenantRowSecurity.php`](ornek-kod/TenantRowSecurity.php) | Adds a PostgreSQL row level security (RLS) policy to a table |
-| [`TenancyGuardsTest.php`](ornek-kod/TenancyGuardsTest.php) | Fails the build when a table is added without RLS, so isolation does not depend on someone remembering it |
-| [`balanceMessage.ts`](ornek-kod/balanceMessage.ts) and [its test](ornek-kod/balanceMessage.test.ts) | The balance message sent to a customer, plus WhatsApp/SMS links: small, pure, tested front-end code |
 
 ---
 

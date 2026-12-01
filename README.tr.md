@@ -6,9 +6,9 @@
 
 Menü ve reçeteden stoğa, alımdan faturaya, personelden cari hesaba kadar bir işletmenin günlük işini tek yerde toplar. Canlı ortamda gerçek işletmelerle çalışacak şekilde kurulmuştur.
 
-> **Not:** Bu depo projenin vitrinidir: özellikler, mimari kararlar ve seçilmiş kod örnekleri burada. Kaynak kodun tamamı ticari nedenlerle gizli bir depoda tutulur. Görüşmede ekran paylaşarak kodu birlikte gezebiliriz.
+> **Not:** Bu depo projenin vitrinidir: özellikler, mimari kararlar ve ekran görüntüleri burada. Kaynak kodun tamamı ticari nedenlerle gizli bir depoda tutulur. Görüşmede ekran paylaşarak kodu birlikte gezebiliriz.
 
-**İçindekiler:** [Genel bakış](#genel-bakış) · [Öne çıkan özellikler](#öne-çıkan-özellikler) · [Mimari kararlar](#mimari-kararlar) · [Kod örnekleri](#kod-örnekleri) · [Teknoloji](#teknoloji) · [Test ve kalite](#test-ve-kalite)
+**İçindekiler:** [Genel bakış](#genel-bakış) · [Öne çıkan özellikler](#öne-çıkan-özellikler) · [Mimari kararlar](#mimari-kararlar) · [Teknoloji](#teknoloji) · [Test ve kalite](#test-ve-kalite)
 
 ---
 
@@ -99,7 +99,6 @@ Depodaki güncel durumu maliyetiyle birlikte gösterir.
 
 - İşletmeler arası bakması gereken istisnalar (ör. girişte e-posta arama) `TenantContext::asSystem()` ile **açıkça** işaretlenir.
 - Kurallar testlerle zorlanır: RLS'siz yeni tenant tablosu ya da `auth`/`tenant` ara katmanı olmayan rota testi kırar.
-- İlgili kodlar: aşağıdaki [Kod örnekleri](#kod-örnekleri) bölümü
 
 ### 2. Para hesaplarında kayan noktalı sayı yok
 
@@ -126,21 +125,6 @@ Tutarlar, KDV ve bakiyeler `float` ile değil, sabit hassasiyetli ondalık/dizgi
 - İşletme sıfırlama için onay adımı
 - İşletmenin kendi SMS/WhatsApp şifre ve anahtarları şifreli saklanır
 - Her işletmenin verisi yalnızca kendisine aittir (KVKK)
-
----
-
-## Kod örnekleri
-
-Mimari kararların çekirdeğini gösteren, olduğu gibi alınmış dosyalar (`ornek-kod/` klasörü). Hepsi küçük ve tek başına okunabilir.
-
-| Dosya | Ne gösterir |
-|---|---|
-| [`BelongsToTenant.php`](ornek-kod/BelongsToTenant.php) | Modeli işletmeye bağlayan özellik: sorgu süzme, kayda işletme yazma, başka işletmeye taşımayı engelleme |
-| [`TenantScope.php`](ornek-kod/TenantScope.php) | Her sorguyu işletmeye göre süzer; işletme yoksa **boş döner** (güvenli kapanır) |
-| [`TenantContext.php`](ornek-kod/TenantContext.php) | Geçerli işletmeyi tutar, veritabanı oturumuna da yazar; işletmeler arası istisnalar `asSystem()` ile açıkça işaretlenir |
-| [`TenantRowSecurity.php`](ornek-kod/TenantRowSecurity.php) | Tabloya PostgreSQL satır güvenliği (RLS) politikası ekler |
-| [`TenancyGuardsTest.php`](ornek-kod/TenancyGuardsTest.php) | Yeni bir tablo RLS'siz eklenirse testin kırılması: izolasyon, birinin hatırlamasına bağlı değil |
-| [`balanceMessage.ts`](ornek-kod/balanceMessage.ts) ve [testi](ornek-kod/balanceMessage.test.ts) | Müşteriye gidecek bakiye mesajı ve WhatsApp/SMS bağlantıları: küçük, saf, testli ön uç kodu |
 
 ---
 
